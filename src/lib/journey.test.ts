@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendScene, journeyContext, moveTo, parseJourney } from "./journey";
+import { addSceneExchange, appendScene, journeyContext, moveTo, parseJourney } from "./journey";
 import type { Scene } from "./flipbook";
 
 function scene(topic: string): Scene {
@@ -61,5 +61,24 @@ describe("journey", () => {
     expect(parseJourney({ ...valid, activeIndex: 4 })).toBeNull();
     expect(parseJourney({ ...valid, scenes: [{ ...scene("Oceans"), hotspots: null }] })).toBeNull();
     expect(parseJourney(null)).toBeNull();
+  });
+
+  it("appends a Q&A exchange to the matching scene only", () => {
+    const initial = appendScene(null, scene("Oceans"));
+    const second = appendScene(initial, scene("Coral"));
+    const exchange = {
+      id: "qa-1",
+      question: "Why blue?",
+      answer: "Light scatters.",
+      followUps: ["Why not violet?"],
+      suggestedTopic: "Scattering",
+      createdAt: 2,
+      locale: "en" as const,
+    };
+    const updated = addSceneExchange(second, "Oceans", exchange);
+
+    expect(updated.scenes[0].qa).toEqual([exchange]);
+    expect(updated.scenes[1].qa).toBeUndefined();
+    expect(second.scenes[0].qa).toBeUndefined();
   });
 });

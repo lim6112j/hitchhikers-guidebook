@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { APP_NAME } from "@/lib/brand";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -13,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "그림책 — Follow your curiosity",
+  title: APP_NAME,
   description:
     "An infinite visual browser generated on demand. Turn any idea into an illustrated world and follow your curiosity, one click at a time.",
 };

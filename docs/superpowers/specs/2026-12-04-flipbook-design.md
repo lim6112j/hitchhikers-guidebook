@@ -1,4 +1,4 @@
-# Flipbook Design
+# 지구를 여행하는 히치하기커를 위한 안내서 Design
 
 ## Intent
 Build a working AI-powered infinite visual browser inspired by flipbook.page. A visitor enters a topic, receives an original illustrated scene, and explores connected ideas by clicking semantic hotspots.

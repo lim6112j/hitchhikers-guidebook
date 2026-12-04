@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { generateScene } from "./openrouter";
+import { answerSceneQuestion, generateScene } from "./openrouter";
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -111,5 +111,57 @@ describe("generateScene", () => {
         { apiKey: "test-key", fetchImpl: fetchMock },
       ),
     ).rejects.toThrow("The image provider returned an unsupported image");
+  });
+
+  it("answers a scene question in the requested language", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        choices: [
+          {
+            message: {
+              content:
+                '{"answer":"짧은 파장의 파란빛이 더 많이 산란되기 때문입니다.","followUps":["왜 보라색은 아닌가요?"],"suggestedTopic":"대기 중 빛의 산란"}',
+            },
+          },
+        ],
+      }),
+    );
+
+    const result = await answerSceneQuestion(
+      {
+        scene: {
+          topic: "왜 하늘은 파란가요?",
+          title: "하늘이 파란 이유",
+          caption: "태양 빛이 대기를 통과합니다.",
+          hotspots: ["태양광", "공기 분자"],
+        },
+        question: "왜 파란가요?",
+        locale: "ko",
+      },
+      { apiKey: "test-key", fetchImpl: fetchMock },
+    );
+
+    expect(result.answer).toContain("파란빛");
+    expect(result.followUps).toEqual(["왜 보라색은 아닌가요?"]);
+    expect(result.suggestedTopic).toBe("대기 중 빛의 산란");
+    expect(result.locale).toBe("ko");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.model).toBe("google/gemini-3.1-flash-lite");
+    expect(body.messages[0].content).toContain("Korean");
+  });
+
+  it("maps question-provider failures to safe errors", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ error: "secret" }, 429));
+
+    await expect(
+      answerSceneQuestion(
+        {
+          scene: { topic: "Sky", title: "Sky", caption: "Blue sky.", hotspots: [] },
+          question: "Why blue?",
+          locale: "en",
+        },
+        { apiKey: "test-key", fetchImpl: fetchMock },
+      ),
+    ).rejects.toThrow("The question service is busy. Please try again shortly.");
   });
 });

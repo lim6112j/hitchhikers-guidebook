@@ -1,4 +1,5 @@
 import { isLocale, translate, type Locale } from "./i18n";
+import type { SceneExchange } from "./scene-qa";
 
 export type Hotspot = {
   label: string;
@@ -30,6 +31,7 @@ export type Scene = {
   hotspots: Hotspot[];
   createdAt: number;
   locale?: Locale;
+  qa?: SceneExchange[];
 };
 
 const MAX_TOPIC_LENGTH = 240;
@@ -159,6 +161,32 @@ export function extractImageUrl(payload: unknown): string {
   throw new GenerationError("The image provider returned an unsupported image");
 }
 
+export function isSceneExchange(value: unknown): value is SceneExchange {
+  if (!value || typeof value !== "object") return false;
+  const exchange = value as Partial<SceneExchange>;
+  return (
+    typeof exchange.id === "string" &&
+    exchange.id.trim().length > 0 &&
+    typeof exchange.question === "string" &&
+    exchange.question.trim().length > 0 &&
+    exchange.question.length <= 300 &&
+    typeof exchange.answer === "string" &&
+    exchange.answer.trim().length > 0 &&
+    exchange.answer.length <= 4_000 &&
+    Array.isArray(exchange.followUps) &&
+    exchange.followUps.length <= 3 &&
+    exchange.followUps.every(
+      (item) => typeof item === "string" && item.trim().length > 0 && item.length <= 120,
+    ) &&
+    typeof exchange.suggestedTopic === "string" &&
+    exchange.suggestedTopic.trim().length > 0 &&
+    exchange.suggestedTopic.length <= 160 &&
+    typeof exchange.createdAt === "number" &&
+    Number.isFinite(exchange.createdAt) &&
+    isLocale(exchange.locale)
+  );
+}
+
 export function isScene(value: unknown): value is Scene {
   if (!value || typeof value !== "object") return false;
   const scene = value as Partial<Scene>;
@@ -182,7 +210,7 @@ export function isScene(value: unknown): value is Scene {
     scene.imageUrl.startsWith("https://");
   if (!validImage) return false;
 
-  return scene.hotspots.every((hotspot) => {
+  const validHotspots = scene.hotspots.every((hotspot) => {
     if (!hotspot || typeof hotspot !== "object") return false;
     return (
       typeof hotspot.label === "string" &&
@@ -198,4 +226,10 @@ export function isScene(value: unknown): value is Scene {
       hotspot.y <= 97
     );
   });
+
+  const validQa =
+    scene.qa === undefined ||
+    (Array.isArray(scene.qa) && scene.qa.length <= 30 && scene.qa.every(isSceneExchange));
+
+  return validHotspots && validQa;
 }

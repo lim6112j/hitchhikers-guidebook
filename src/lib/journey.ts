@@ -1,4 +1,5 @@
 import { isScene, type Scene } from "./flipbook";
+import type { SceneExchange } from "./scene-qa";
 
 export type Journey = {
   id: string;
@@ -48,6 +49,24 @@ export function appendScene(journey: Journey | null, scene: Scene): Journey {
     activeIndex: scenes.length - 1,
     updatedAt: Date.now(),
   };
+}
+
+export function addSceneExchange(
+  journey: Journey,
+  sceneId: string,
+  exchange: SceneExchange,
+): Journey {
+  let changed = false;
+  const scenes = journey.scenes.map((scene) => {
+    if (scene.id !== sceneId) return scene;
+    changed = true;
+    return {
+      ...scene,
+      qa: [...(scene.qa ?? []), exchange].slice(-30),
+    };
+  });
+
+  return changed ? { ...journey, scenes, updatedAt: Date.now() } : journey;
 }
 
 export function journeyContext(journey: Journey | null): string[] {

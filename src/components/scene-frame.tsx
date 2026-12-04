@@ -2,6 +2,7 @@
 "use client";
 
 import { ArrowLeftIcon, ArrowRightIcon, SparkIcon } from "./icons";
+import { APP_NAME } from "@/lib/brand";
 import { useLanguage } from "./language-provider";
 import type { Scene } from "@/lib/flipbook";
 
@@ -10,6 +11,7 @@ type SceneFrameProps = {
   index: number;
   total: number;
   loading: boolean;
+  disabled?: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
   onHotspot: (label: string) => void;
@@ -22,6 +24,7 @@ export function SceneFrame({
   index,
   total,
   loading,
+  disabled = false,
   canGoBack,
   canGoForward,
   onHotspot,
@@ -34,7 +37,7 @@ export function SceneFrame({
     <section className="scene-frame" aria-label={t("interactiveIllustration", { title: scene.title })}>
       <div className="scene-frame__toolbar">
         <div className="window-dots" aria-hidden="true"><span /><span /><span /></div>
-        <div className="scene-frame__address">그림책 / {scene.topic.toLowerCase().replace(/\s+/g, "-").slice(0, 46)}</div>
+        <div className="scene-frame__address">{APP_NAME} / {scene.topic.toLowerCase().replace(/\s+/g, "-").slice(0, 46)}</div>
         <div className="scene-frame__count">{String(index + 1).padStart(2, "0")} <span>/ {String(total).padStart(2, "0")}</span></div>
       </div>
 
@@ -48,7 +51,7 @@ export function SceneFrame({
             className="hotspot"
             style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
             onClick={() => onHotspot(hotspot.label)}
-            disabled={loading}
+            disabled={loading || disabled}
             aria-label={t("exploreHotspot", { label: hotspot.label })}
           >
             <span className="hotspot__dot">{hotspotIndex + 1}</span>
@@ -63,10 +66,10 @@ export function SceneFrame({
         </div>
 
         <div className="scene-frame__nav">
-          <button onClick={onPrevious} disabled={!canGoBack || loading} aria-label={t("previousScene")}>
+          <button onClick={onPrevious} disabled={!canGoBack || loading || disabled} aria-label={t("previousScene")}>
             <ArrowLeftIcon />
           </button>
-          <button onClick={onNext} disabled={!canGoForward || loading} aria-label={t("nextScene")}>
+          <button onClick={onNext} disabled={!canGoForward || loading || disabled} aria-label={t("nextScene")}>
             <ArrowRightIcon />
           </button>
         </div>

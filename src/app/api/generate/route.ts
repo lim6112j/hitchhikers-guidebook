@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { GenerationError, validateGenerationRequest } from "@/lib/flipbook";
 import { generateScene } from "@/lib/openrouter";
-import { generationLimiter } from "@/lib/rate-limit";
+import { generationLimiter, getClientKey } from "@/lib/rate-limit";
+import { readLimitedBody, RequestBodyTooLargeError } from "@/lib/request-body";
 
 export const maxDuration = 120;
 const MAX_BODY_BYTES = 16_384;
 
 export async function POST(request: Request) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const clientKey = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+  const clientKey = getClientKey(request.headers, process.env.TRUST_PROXY === "1");
   const limit = generationLimiter.check(clientKey);
   if (!limit.allowed) {
     return NextResponse.json(
@@ -24,12 +24,12 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) {
+    const text = await readLimitedBody(request.body, MAX_BODY_BYTES);
+    body = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
       return NextResponse.json({ error: "Request is too large." }, { status: 413 });
     }
-    body = JSON.parse(text);
-  } catch {
     return NextResponse.json(
       { error: "Send a valid JSON request with a topic." },
       { status: 400 },

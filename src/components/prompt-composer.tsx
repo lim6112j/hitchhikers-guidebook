@@ -8,6 +8,7 @@ type PromptComposerProps = {
   onChange: (value: string) => void;
   onSubmit: () => void;
   loading: boolean;
+  disabled?: boolean;
   compact?: boolean;
 };
 
@@ -16,6 +17,7 @@ export function PromptComposer({
   onChange,
   onSubmit,
   loading,
+  disabled = false,
   compact = false,
 }: PromptComposerProps) {
   const { t } = useLanguage();
@@ -39,10 +41,10 @@ export function PromptComposer({
           onChange={(event) => onChange(event.target.value)}
           placeholder={compact ? t("placeholderCompact") : t("placeholderDefault")}
           maxLength={240}
-          disabled={loading}
+          disabled={loading || disabled}
           autoComplete="off"
         />
-        <button type="submit" disabled={loading || !value.trim()}>
+        <button type="submit" disabled={loading || disabled || !value.trim()}>
           <span>{loading ? t("creating") : compact ? t("explore") : t("begin")}</span>
           <ArrowRightIcon />
         </button>

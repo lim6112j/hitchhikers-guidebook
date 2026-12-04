@@ -100,5 +100,29 @@ describe("isScene", () => {
     expect(isScene(scene)).toBe(true);
     expect(isScene({ ...scene, hotspots: [{ label: "Bad", x: 200, y: 10 }] })).toBe(false);
     expect(isScene({ ...scene, imageUrl: "javascript:alert(1)" })).toBe(false);
+    expect(isScene({
+      ...scene,
+      qa: [{
+        id: "qa-1",
+        question: "Why blue?",
+        answer: "Short wavelengths scatter more.",
+        followUps: ["Why not violet?"],
+        suggestedTopic: "Light scattering",
+        createdAt: 1,
+        locale: "en",
+      }],
+    })).toBe(true);
+    expect(isScene({
+      ...scene,
+      qa: [{ id: "qa-1", question: "Why blue?", answer: "", followUps: [], suggestedTopic: "", createdAt: 1, locale: "en" }],
+    })).toBe(false);
+    expect(isScene({
+      ...scene,
+      qa: [{ id: " ", question: "Why blue?", answer: "Blue light scatters.", followUps: [], suggestedTopic: "Scattering", createdAt: 1, locale: "en" }],
+    })).toBe(false);
+    expect(isScene({
+      ...scene,
+      qa: [{ id: "qa-1", question: "   ", answer: "Blue light scatters.", followUps: [], suggestedTopic: "Scattering", createdAt: 1, locale: "en" }],
+    })).toBe(false);
   });
 });

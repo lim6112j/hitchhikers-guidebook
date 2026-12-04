@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { APP_NAME } from "@/lib/brand";
 import { ArrowUpRightIcon, BookIcon, MouseIcon, SparkIcon } from "./icons";
 import { LanguageToggle } from "./language-toggle";
 import { useLanguage } from "./language-provider";
@@ -53,7 +54,7 @@ export function LandingPage({
       <header className="site-header">
         <Link className="brand" href="/" aria-label={t("homeAria")}>
           <span className="brand__mark"><BookIcon /></span>
-          <span>그림책</span>
+          <span className="brand__name">{APP_NAME}</span>
         </Link>
         <nav className="site-header__nav" aria-label={t("mainNavigation")}>
           <LanguageToggle />
@@ -102,7 +103,7 @@ export function LandingPage({
             <div className="preview-window">
               <div className="preview-window__bar">
                 <span /><span /><span />
-                <div>그림책 / the-living-world</div>
+                <div>{APP_NAME} / the-living-world</div>
               </div>
               <div className="preview-window__scene">
                 <Image
@@ -180,7 +181,7 @@ export function LandingPage({
       </main>
 
       <footer className="site-footer">
-        <Link className="brand" href="/"><span className="brand__mark"><BookIcon /></span><span>그림책</span></Link>
+        <Link className="brand" href="/"><span className="brand__mark"><BookIcon /></span><span className="brand__name">{APP_NAME}</span></Link>
         <p>{t("footerTagline")}</p>
         <span>{t("madeWithCuriosity")} · {new Date().getFullYear()}</span>
       </footer>

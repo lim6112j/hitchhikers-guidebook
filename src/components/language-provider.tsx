@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { APP_NAME } from "@/lib/brand";
 import {
   isLocale,
   normalizeLocale,
@@ -59,10 +60,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     document.documentElement.lang = locale;
-    document.title =
-      locale === "ko"
-        ? "그림책 — 호기심을 따라가 보세요"
-        : "그림책 — Follow your curiosity";
+    document.title = APP_NAME;
   }, [locale, ready]);
 
   const value = useMemo<LanguageContextValue>(
@@ -77,8 +75,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className="app-loading" role="status">
-        <span className="app-loading__mark">ㄱ</span>
-        <p>그림책</p>
+        <span className="app-loading__mark">지</span>
+        <p>{APP_NAME}</p>
       </div>
     );
   }
