@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 그림책
 
-## Getting Started
+A working AI-powered infinite visual browser inspired by [flipbook.page](https://flipbook.page/). Enter a topic, get an original 16:9 illustration with semantic hotspots, and follow those hotspots into new scenes.
 
-First, run the development server:
+## Features
+
+- OpenRouter image generation with server-only credentials
+- AI-generated titles, captions, and 4–6 clickable hotspots per scene
+- Branch-aware journey history with back/forward navigation
+- IndexedDB persistence across reloads
+- Shareable topic links, image downloads, and keyboard navigation
+- Responsive landing page and immersive reader
+- English/Korean language selection with saved preference and localized generated metadata
+- Focused tests for validation, parsing, provider integration, journey state, and storage
+
+## Requirements
+
+- Node.js 20.19+ (Node 22 recommended)
+- An OpenRouter API key with access to the configured image and text models
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy the environment template and add your key:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Set `OPENROUTER_API_KEY` in `.env.local`. The key is read only by server code and is never sent to the browser.
+
+3. Run the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+For production:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Model configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Defaults:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Image: `google/gemini-2.5-flash-image`
+- Hotspot metadata: `google/gemini-3.1-flash-lite`
 
-## Learn More
+Override them with `OPENROUTER_IMAGE_MODEL` and `OPENROUTER_TEXT_MODEL` if needed. Image models must support OpenRouter's `/api/v1/images` endpoint.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm audit
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+- `src/app/api/generate/route.ts` — validated generation endpoint
+- `src/lib/openrouter.ts` — server-side provider calls and scene assembly
+- `src/lib/flipbook.ts` — prompt, validation, response, and hotspot parsing
+- `src/lib/journey.ts` — branching journey state
+- `src/lib/storage.ts` — IndexedDB persistence
+- `src/components/` — landing page, reader, scene frame, and controls
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Generated images are returned as inline data URLs, so they do not expire after OpenRouter's signed-URL window.
+- The first version stores one active journey per browser. Starting a new journey clears that local path after confirmation.
+- The generation endpoint has an in-process per-client rate limit and concurrency cap. Use a shared limiter at the infrastructure layer when deploying across multiple instances.
+- Preview photography on the landing page is served locally from `public/images/`; reader scenes are generated live.
